@@ -86,3 +86,42 @@ def test_heavy_h3_preset():
         get_extension("models.feature_extractors", "mxbai").load()().name
         in simulate._results["feature_extractor"].unique()
     ), "Feature extractor is not in results."
+
+
+def test_heavy_h4_preset():
+    # ELAS h4: TF-IDF + mxbai hybrid. Values from the asreview-optuna
+    # "[hybrid] svm-tfidf-mxbai-ratio-train-loss" study; keep in sync with the
+    # elas_h4 config in asreview core.
+    db = asr.load_dataset(dataset_path)
+    df = db.input.get_df()
+
+    alc = asr.ActiveLearningCycle(
+        classifier=get_extension("models.classifiers", "svm").load()(
+            loss="squared_hinge", C=0.014, max_iter=5000
+        ),
+        feature_extractor=get_extension(
+            "models.feature_extractors", "tfidf-mxbai"
+        ).load()(
+            embedding_weight=0.751,
+            ngram_range=(1, 2),
+            min_df=1,
+            max_df=0.836,
+            sublinear_tf=True,
+        ),
+        balancer=Balanced(ratio=5.083),
+        querier=Max(),
+    )
+    simulate = asr.Simulate(
+        X=df,
+        labels=df["included"],
+        cycles=[alc],
+    )
+    simulate.label([0, 1])
+    simulate.review()
+    assert isinstance(simulate._results, pd.DataFrame)
+    assert simulate._results.shape[0] > 2 and simulate._results.shape[0] <= 6, (
+        "Simulation produced incorrect number of results."
+    )
+    assert "tfidf-mxbai" in simulate._results["feature_extractor"].unique(), (
+        "Feature extractor is not in results."
+    )

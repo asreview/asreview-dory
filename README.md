@@ -35,6 +35,7 @@ Feature Extractors:
     MPNet
     Multilingual E5
     MXBAI
+    TF-IDF + MXBAI (hybrid)
     XLM RoBERTa
 
 Classifiers:
