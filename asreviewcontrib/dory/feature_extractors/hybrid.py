@@ -47,10 +47,6 @@ class TfidfMxbai(FeatureUnion):
     have L2-normalized rows, so ``embedding_weight`` sets how much the semantic
     block counts relative to the lexical one.
 
-    In SYNERGY+ simulations this matched choosing, per dataset in hindsight,
-    the better of a TF-IDF model (ELAS u4) and an mxbai model (ELAS h3). The
-    defaults are the tuned values behind ELAS h4.
-
     The output is a sparse float32 matrix. The embedding block is dense, so
     memory use is about twice that of mxbai alone (values plus sparse
     indices).
