@@ -35,6 +35,9 @@ MODEL_METADATA = {
         "xlm-roberta-large": {
             "label": "XLM RoBERTa Large",
         },
+        "tfidf-mxbai": {
+            "label": "TF-IDF + mxbai (hybrid)",
+        },
         "doc2vec": {
             "label": "Doc2Vec",
         },

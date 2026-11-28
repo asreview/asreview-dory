@@ -4,6 +4,8 @@ import asreview as asr
 import numpy as np
 import pandas as pd
 import pytest
+import scipy.sparse as sp
+import scipy.sparse.linalg  # noqa: F401  (makes sp.linalg available)
 from dummy_feature_extractors import (DOC2VEC_TEST_CASES, HF_BAD_TEST_CASES,
                                       HF_TEST_CASES, ST_BAD_TEST_CASES,
                                       ST_TEST_CASES, SmallHFEmbedderFE,
@@ -11,6 +13,7 @@ from dummy_feature_extractors import (DOC2VEC_TEST_CASES, HF_BAD_TEST_CASES,
 
 from asreviewcontrib.dory.feature_extractors.doc2vec import Doc2Vec
 from asreviewcontrib.dory.feature_extractors.huggingface_embeddings import HFEmbedder
+from asreviewcontrib.dory.feature_extractors.hybrid import TfidfMxbai
 from asreviewcontrib.dory.feature_extractors.sentence_transformer_embeddings import (
     BaseSentenceTransformer,
 )
@@ -125,3 +128,49 @@ def test_hf_embedder_transform_non_strings(X):
     embeddings = model.transform(X)
     assert embeddings.shape == (3, embeddings.shape[1])
     assert embeddings.dtype.kind == "f"
+
+
+# --- tfidf-mxbai hybrid (small embedding model, so no mxbai download) ---
+
+
+@pytest.mark.parametrize("weight", [0.75, 2.0])
+def test_tfidf_mxbai_blocks(weight):
+    db = asr.load_dataset(dataset_path)
+    df = db.input.get_df()
+    fe = TfidfMxbai(model_name=SMALL_ST_MODEL, embedding_weight=weight, verbose=False)
+    X = fe.fit_transform(df)
+
+    assert sp.issparse(X) and X.format == "csr"
+    assert X.dtype == np.float32
+    assert X.shape[0] == len(df)
+
+    n_tfidf = len(fe.named_transformers["tfidf"].named_steps["tfidf"].vocabulary_)
+    X_tfidf, X_emb = X[:, :n_tfidf], X[:, n_tfidf:].toarray()
+    # Lexical block: TF-IDF rows are L2-normalized (or empty).
+    tfidf_norms = sp.linalg.norm(X_tfidf, axis=1)
+    assert np.all(np.isclose(tfidf_norms, 1, atol=1e-5) | np.isclose(tfidf_norms, 0))
+    # Semantic block: unit-norm embeddings scaled by the weight.
+    assert X_emb.shape[1] > 0
+    np.testing.assert_allclose(np.linalg.norm(X_emb, axis=1), weight, rtol=1e-5)
+
+
+def test_tfidf_mxbai_float16_embeddings(monkeypatch):
+    # mxbai-embed-large-v1 returns float16, which scipy.sparse can't stack.
+    to_numpy = BaseSentenceTransformer._to_numpy
+    monkeypatch.setattr(
+        BaseSentenceTransformer,
+        "_to_numpy",
+        lambda self, arr: to_numpy(self, arr).astype(np.float16),
+    )
+    db = asr.load_dataset(dataset_path)
+    df = db.input.get_df()
+    X = TfidfMxbai(model_name=SMALL_ST_MODEL, verbose=False).fit_transform(df)
+    assert sp.issparse(X) and X.dtype == np.float32
+
+
+def test_tfidf_mxbai_ngram_range_roundtrip():
+    # JSON turns tuples into lists; the extractor must store a tuple again.
+    fe = TfidfMxbai(ngram_range=[1, 3], verbose=False)
+    assert fe.ngram_range == (1, 3)
+    assert fe.named_transformers["tfidf"].ngram_range == (1, 3)
+    assert fe.get_params(deep=False)["embedding_weight"] == 0.75

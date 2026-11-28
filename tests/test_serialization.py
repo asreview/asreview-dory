@@ -52,6 +52,12 @@ feature_extractor_parameters = {
         "vector_size": 60,
         "epochs": 50,
     },
+    "tfidf-mxbai": {
+        "embedding_weight": 1.5,
+        "ngram_range": (1, 3),
+        "max_df": 0.9,
+        "device": "cpu",
+    },
 }
 
 # Get all classifiers and feature extractors from ASReview, filtering contrib models

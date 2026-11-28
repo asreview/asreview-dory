@@ -65,6 +65,7 @@ _metadata = "asreviewcontrib.dory._metadata:MODEL_METADATA"
 "gtr-t5-large" = "asreviewcontrib.dory.feature_extractors.sentence_transformer_embeddings:GTR"
 "xlm-roberta-large" = "asreviewcontrib.dory.feature_extractors.huggingface_embeddings:XLMRoBERTaLarge"
 "doc2vec" = "asreviewcontrib.dory.feature_extractors.doc2vec:Doc2Vec"
+"tfidf-mxbai" = "asreviewcontrib.dory.feature_extractors.hybrid:TfidfMxbai"
 
 [project.entry-points."asreview.entry_points"]
 dory = "asreviewcontrib.dory.entrypoint:DoryEntryPoint"

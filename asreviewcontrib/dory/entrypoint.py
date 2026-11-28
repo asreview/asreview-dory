@@ -55,15 +55,17 @@ class DoryEntryPoint:
         for name in model_names:
             try:
                 entry_point = load_extension("models.feature_extractors", name)
-                try:
-                    # Try to load sentence-transformers
-                    _ = (
-                        entry_point(verbose=False)
-                        .named_steps["sentence_transformer"]
-                        ._model
-                    )
-                except KeyError:
-                    pass
+                fe = entry_point(verbose=False)
+                # Union-based extractors (e.g. tfidf-mxbai) combine several
+                # pipelines; warm up the sentence-transformer in each of them.
+                parts = getattr(fe, "transformer_list", None)
+                pipelines = [p for _, p in parts] if isinstance(parts, list) else [fe]
+                for pipeline in pipelines:
+                    try:
+                        # Try to load sentence-transformers
+                        _ = pipeline.named_steps["sentence_transformer"]._model
+                    except KeyError:
+                        pass
                 print(f"Loaded FE {name}")
             except ValueError:
                 try:

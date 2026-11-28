@@ -16,6 +16,16 @@ def clean_text_inputs(X):
     return X
 
 
+class AsFloat32(BaseEstimator, TransformerMixin):
+    """Cast to float32, e.g. float16 model output, which scipy.sparse can't hold."""
+
+    def fit(self, X, y=None):
+        return self
+
+    def transform(self, X):
+        return np.asarray(X, dtype=np.float32)
+
+
 class Quantizer(BaseEstimator, TransformerMixin):
     def __init__(self, precision="float32"):
         self.precision = precision
