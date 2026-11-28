@@ -64,7 +64,7 @@ class TfidfMxbai(FeatureUnion):
         TF-IDF word n-gram range.
     min_df : float or int, default=1
         TF-IDF minimum document frequency.
-    max_df : float or int, default=0.84
+    max_df : float or int, default=0.96
         TF-IDF maximum document frequency.
     sublinear_tf : bool, default=True
         Use 1 + log(tf) in TF-IDF.
@@ -87,7 +87,7 @@ class TfidfMxbai(FeatureUnion):
         embedding_weight: float = 0.75,
         ngram_range: tuple[int, int] = (1, 2),
         min_df: float | int = 1,
-        max_df: float | int = 0.84,
+        max_df: float | int = 0.96,
         sublinear_tf: bool = True,
         model_name: str | None = None,
         device: int | str | torch.device | None = None,
