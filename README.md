@@ -25,6 +25,13 @@ pip install asreview-dory
 > ⚠️ **XGBoost on MacOS**
 > If you are using macOS and plan to use XGBoost, you should first install OpenMP (`brew install libomp`)
 
+> ⚠️ **Doc2Vec on Python 3.14+**
+> Doc2Vec depends on [gensim](https://github.com/piskvorky/gensim), which has no
+> release for Python 3.14 or newer yet. On those versions, asreview-dory installs
+> without gensim and Doc2Vec is unavailable. Use Python 3.13 or older, or
+> install gensim from conda-forge (`conda install -c conda-forge gensim`). All
+> other models work as usual.
+
 ## Model components
 
 Feature Extractors:

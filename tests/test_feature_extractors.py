@@ -1,3 +1,4 @@
+from importlib.util import find_spec
 from pathlib import Path
 
 import asreview as asr
@@ -9,6 +10,7 @@ from dummy_feature_extractors import (DOC2VEC_TEST_CASES, HF_BAD_TEST_CASES,
                                       ST_TEST_CASES, SmallHFEmbedderFE,
                                       SmallSentenceTransformerFE)
 
+from asreviewcontrib.dory.feature_extractors import doc2vec
 from asreviewcontrib.dory.feature_extractors.doc2vec import Doc2Vec
 from asreviewcontrib.dory.feature_extractors.huggingface_embeddings import HFEmbedder
 from asreviewcontrib.dory.feature_extractors.sentence_transformer_embeddings import (
@@ -19,10 +21,18 @@ from asreviewcontrib.dory.feature_extractors.utils import clean_text_inputs
 # Define dataset path
 dataset_path = Path("tests/data/generic_labels.csv")
 
+# gensim is not installed on Python 3.14+ (see pyproject.toml)
+requires_gensim = pytest.mark.skipif(
+    find_spec("gensim") is None, reason="gensim is not installed"
+)
+
 ALL_FE_VARIANTS = (
     [(SmallHFEmbedderFE, params) for _, params in HF_TEST_CASES]
     + [(SmallSentenceTransformerFE, params) for _, params in ST_TEST_CASES]
-    + [(Doc2Vec, params) for _, params in DOC2VEC_TEST_CASES]
+    + [
+        pytest.param(Doc2Vec, params, marks=requires_gensim)
+        for _, params in DOC2VEC_TEST_CASES
+    ]
 )
 
 ALL_FE_VARIANTS_IDS = (
@@ -62,6 +72,13 @@ def test_feature_extractor_bad_variants(fe_cls, params):
     with pytest.raises(ValueError):
         db = asr.load_dataset(dataset_path)
         fe_cls(**params).fit_transform(db.input.get_df())
+
+
+def test_doc2vec_without_gensim_raises(monkeypatch):
+    monkeypatch.setattr(doc2vec, "GenSimDoc2Vec", None)
+    db = asr.load_dataset(dataset_path)
+    with pytest.raises(ImportError, match="gensim"):
+        Doc2Vec(verbose=False).fit_transform(db.input.get_df())
 
 
 # --- clean_text_inputs unit tests ---
