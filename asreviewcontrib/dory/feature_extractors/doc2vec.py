@@ -2,11 +2,29 @@ __all__ = ["Doc2Vec"]
 
 import numpy as np
 from asreview.models.feature_extractors import TextMerger
-from gensim.models.doc2vec import Doc2Vec as GenSimDoc2Vec
-from gensim.models.doc2vec import TaggedDocument
-from gensim.utils import simple_preprocess
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.pipeline import Pipeline
+
+# gensim is not installed on Python 3.14+ because it has no release for it yet.
+# The import is guarded so ASReview can still list and load Dory's other models.
+try:
+    from gensim.models.doc2vec import Doc2Vec as GenSimDoc2Vec
+    from gensim.models.doc2vec import TaggedDocument
+    from gensim.utils import simple_preprocess
+except ImportError:
+    GenSimDoc2Vec = None
+
+GENSIM_MISSING_MESSAGE = (
+    "Doc2Vec requires the 'gensim' package, which is not installed. gensim has "
+    "no release for Python 3.14 or newer yet, so asreview-dory only installs it "
+    "on Python 3.13 and older. Use Python 3.13 or older, or install gensim from "
+    "conda-forge (conda install -c conda-forge gensim)."
+)
+
+
+def _check_gensim():
+    if GenSimDoc2Vec is None:
+        raise ImportError(GENSIM_MISSING_MESSAGE)
 
 
 class Doc2Vec(Pipeline):
@@ -29,6 +47,11 @@ class Doc2VecBase(BaseEstimator, TransformerMixin):
     Feature extraction technique provided by the `gensim
     <https://radimrehurek.com/gensim/>`__ package. It trains a model to generate
     document embeddings, which can reduce dimensionality and accelerate modeling.
+
+    .. note::
+
+        gensim has no release for Python 3.14 or newer yet, so asreview-dory
+        does not install it there and fitting raises an ``ImportError``.
 
     .. note::
 
@@ -84,6 +107,7 @@ class Doc2VecBase(BaseEstimator, TransformerMixin):
         self._model_instance = None
 
     def fit(self, X, y=None):
+        _check_gensim()
         if self.verbose:
             print("Preparing corpus...")
         corpus = [
@@ -118,6 +142,7 @@ class Doc2VecBase(BaseEstimator, TransformerMixin):
         return self
 
     def transform(self, texts):
+        _check_gensim()
         if self.verbose:
             print("Preparing corpus for transformation...")
         corpus = [

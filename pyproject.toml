@@ -13,6 +13,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
     "Topic :: Scientific/Engineering :: Information Analysis",
     "Topic :: Text Processing :: General",
@@ -29,7 +30,8 @@ dependencies = [
     "accelerate>=1.0.0",
     "torch>=2.1.0",
     "xgboost>=2.1.4",
-    "gensim>=4.4.0"
+    # gensim has no Python 3.14+ release yet: https://github.com/piskvorky/gensim/pull/3627
+    "gensim>=4.4.0; python_version < '3.14'",
 ]
 
 [project.urls]
