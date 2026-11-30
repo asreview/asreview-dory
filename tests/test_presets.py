@@ -88,10 +88,10 @@ def test_heavy_h3_preset():
     ), "Feature extractor is not in results."
 
 
-def test_fusion_f1_preset():
-    # ELAS f1 (fusion): TF-IDF + mxbai hybrid. Values from the asreview-optuna
+def test_heavy_h5_preset():
+    # ELAS h5 (heavy): TF-IDF + mxbai hybrid. Values from the asreview-optuna
     # "[hybrid] svm-tfidf-mxbai-ratio-train-loss" study; keep in sync with the
-    # elas_f1 config in asreview core.
+    # elas_h5 config in asreview core.
     db = asr.load_dataset(dataset_path)
     df = db.input.get_df()
 
